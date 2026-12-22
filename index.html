@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Сим-карта тайп щит — дибилизация тг</title>
+  <title>дибилизация.cum</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -129,7 +129,7 @@
 <body>
   <div class="app">
     <div class="card">
-      <h1>гойда конкретная</h1>
+      <h1>сделай красиво</h1>
       <div class="preview-wrap" id="dropZone">
         <canvas id="canvas" width="512" height="512"></canvas>
       </div>
@@ -303,7 +303,7 @@
       return new Promise((resolve, reject) => {
         canvas.toBlob((blob) => {
           if (blob) resolve(blob);
-          else reject(new Error('Не удалось собрать PNG'));
+          else reject(new Error('Не удалось чота хз'));
         }, 'image/png');
       });
     }
@@ -314,7 +314,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'sticker-512x512.png';
+        a.download = 'virus.png';
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -322,9 +322,9 @@
         const inTelegram = Boolean(tg && tg.initData);
         if (inTelegram) {
           window.open(url, '_blank');
-          statusEl.textContent = 'Открыл PNG в новом окне — зажми картинку для сохранения.';
+          statusEl.textContent = 'Открыл пикчу в новом окне — зажми картинку для сохранения.';
         } else {
-          statusEl.textContent = 'PNG 512×512 отправлен на скачивание.';
+          statusEl.textContent = 'вирус отправлен на скачивание.';
         }
         setTimeout(() => URL.revokeObjectURL(url), 20000);
       } catch (err) {
@@ -337,7 +337,7 @@
         const blob = await toPngBlob();
         const url = URL.createObjectURL(blob);
         window.open(url, '_blank');
-        statusEl.textContent = 'PNG открыт в новой вкладке.';
+        statusEl.textContent = 'пикча в новой вкладке.';
         setTimeout(() => URL.revokeObjectURL(url), 20000);
       } catch (err) {
         statusEl.textContent = 'Ошибка: ' + err.message;
