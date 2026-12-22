@@ -1,632 +1,373 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Сим-карта тайп щит — Генератор стикеров</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Montserrat Black for bold meme captions -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Montserrat:wght@900&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'media',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            caption: ['"Montserrat"', '"Arial Black"', 'Impact', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сим-карта тайп щит — дибилизация тг</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    /* Checkerboard pattern to visually show transparency behind the 512x512 canvas */
-    .checkerboard {
-      background-image:
-        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
-        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
-        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
-      background-color: #ffffff;
+    :root {
+      --bg: #111216;
+      --panel: #1b1d24;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f7c8d8;
+      --border: #2d313d;
     }
-    @media (prefers-color-scheme: dark) {
-      .checkerboard {
-        background-image:
-          linear-gradient(45deg, #374151 25%, transparent 25%),
-          linear-gradient(-45deg, #374151 25%, transparent 25%),
-          linear-gradient(45deg, transparent 75%, #374151 75%),
-          linear-gradient(-45deg, transparent 75%, #374151 75%);
-        background-color: #1f2937;
-      }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
     }
-
-    /* Smooth range slider styling */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 6px;
-      border-radius: 9999px;
-      background: #e5e7eb;
-      outline: none;
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
     }
-    @media (prefers-color-scheme: dark) {
-      input[type="range"] {
-        background: #374151;
-      }
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
     }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #ec4899;
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+    .preview-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: repeating-conic-gradient(#262933 0% 25%, #1c1e26 0% 50%) 50% / 20px 20px;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px dashed var(--border);
+    }
+    canvas {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      touch-action: none;
+    }
+    .field { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="color"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #12141a;
+      color: var(--text);
+      font-size: 15px;
+    }
+    input[type="range"] { width: 100%; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      background: var(--accent);
+      color: #111;
+      margin-top: 8px;
     }
-    input[type="range"]::-moz-range-thumb {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #ec4899;
-      cursor: pointer;
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    button.secondary {
+      background: #2b2f3b;
+      color: var(--text);
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #86efac;
+      min-height: 18px;
     }
   </style>
 </head>
-<body class="bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 min-h-screen font-sans antialiased">
-
-  <!-- Main Container -->
-  <div class="max-w-5xl mx-auto px-4 py-5 sm:py-8">
-
-    <!-- Header -->
-    <header class="text-center mb-6 sm:mb-8">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-100 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300 text-xs font-semibold mb-2">
-        <span>Telegram Sticker Generator</span>
-        <span>•</span>
-        <span>512×512 PNG</span>
+<body>
+  <div class="app">
+    <div class="card">
+      <h1>гойда конкретная</h1>
+      <div class="preview-wrap" id="dropZone">
+        <canvas id="canvas" width="512" height="512"></canvas>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-black tracking-tight">
-        Сим-карта тайп щит
-      </h1>
-      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-        Загрузи фото, впиши слово через дефис и скачай готовый стикер — всё работает локально
-      </p>
-    </header>
+      <div class="hint">
+        Можно перетащить картинку прямо на холст или двигать загруженное фото мышкой/пальцем.
+      </div>
+    </div>
 
-    <!-- Layout Grid: Preview on top (mobile) / right (desktop), Controls on left -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="card">
+      <h1>Настройки</h1>
 
-      <!-- Canvas Preview Card -->
-      <section class="lg:col-span-6 lg:order-2 flex flex-col items-center">
-        <div class="w-full max-w-[420px] bg-white dark:bg-gray-900 rounded-3xl shadow-lg border border-gray-200 dark:border-gray-800 p-4 sm:p-5">
-          <!-- Preview Wrapper -->
-          <div id="dropZone" class="relative w-full aspect-square rounded-2xl overflow-hidden checkerboard border-2 border-dashed border-gray-300 dark:border-gray-700 transition-colors flex items-center justify-center cursor-pointer group" title="Нажми или перетащи сюда картинку">
-            <canvas id="stickerCanvas" width="512" height="512" class="w-full h-full block"></canvas>
-            <!-- Subtle overlay hint when dragging a file -->
-            <div id="dragOverlay" class="pointer-events-none absolute inset-0 bg-pink-500/20 backdrop-blur-[2px] flex items-center justify-center opacity-0 transition-opacity">
-              <div class="px-5 py-3 rounded-2xl bg-white/95 dark:bg-gray-900/95 text-pink-600 dark:text-pink-400 font-bold shadow-lg">
-                Отпусти фото сюда
-              </div>
-            </div>
-          </div>
+      <div class="field">
+        <label for="fileInput">Фото объекта</label>
+        <input type="file" id="fileInput" accept="image/*" />
+      </div>
 
-          <!-- Primary Download Button -->
-          <button id="downloadBtn" type="button" class="mt-4 w-full py-3.5 px-5 rounded-2xl bg-pink-500 hover:bg-pink-600 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-pink-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-            </svg>
-            <span>Скачать стикер (PNG 512×512)</span>
-          </button>
+      <div class="field">
+        <label for="textInput">Надпись с разделением</label>
+        <input type="text" id="textInput" value="сим-карта" placeholder="например: ко-шка" />
+      </div>
 
-          <!-- Status / Toast Feedback -->
-          <p id="statusMsg" class="text-center text-xs text-gray-500 dark:text-gray-400 mt-2.5 min-h-[1rem]"></p>
+      <div class="field">
+        <label for="scaleInput">Масштаб фото: <span id="scaleVal">100%</span></label>
+        <input type="range" id="scaleInput" min="30" max="220" value="100" />
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="bgMode">Фон</label>
+          <select id="bgMode">
+            <option value="transparent">Прозрачный</option>
+            <option value="white">Белый</option>
+            <option value="black">Чёрный</option>
+          </select>
         </div>
-      </section>
-
-      <!-- Controls Card -->
-      <section class="lg:col-span-6 lg:order-1 space-y-4">
-        <div class="bg-white dark:bg-gray-900 rounded-3xl shadow-lg border border-gray-200 dark:border-gray-800 p-5 sm:p-6 space-y-5">
-
-          <!-- 1. Image Upload -->
-          <div>
-            <label class="block text-sm font-bold mb-2">1. Картинка объекта</label>
-            <div class="flex items-center gap-2.5">
-              <label for="imageInput" class="flex-1 py-3 px-4 rounded-2xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-sm font-semibold text-center cursor-pointer transition-colors border border-gray-200 dark:border-gray-700">
-                Выбрать фото (PNG / JPG / WEBP)
-              </label>
-              <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
-              <button id="clearImageBtn" type="button" class="py-3 px-3.5 rounded-2xl bg-gray-100 hover:bg-red-50 hover:text-red-600 dark:bg-gray-800 dark:hover:bg-red-950/50 dark:hover:text-red-400 text-gray-600 dark:text-gray-300 text-sm font-semibold transition-colors border border-gray-200 dark:border-gray-700" title="Удалить фото">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1.5">Можно также просто перетащить файл прямо на превью.</p>
-          </div>
-
-          <!-- 2. Caption Text -->
-          <div>
-            <label for="captionInput" class="block text-sm font-bold mb-2">2. Надпись (с разделением)</label>
-            <input id="captionInput" type="text" value="сим-карта" placeholder="Например: ко-шка, тет-радка" maxlength="32" class="w-full py-3 px-4 rounded-2xl bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 outline-none text-base font-bold transition-all" />
-          </div>
-
-          <!-- 3. Background Toggle -->
-          <div>
-            <label class="block text-sm font-bold mb-2">3. Фон стикера</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-bg="transparent" class="bg-toggle-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border-2 transition-all border-pink-500 bg-pink-50 text-pink-700 dark:bg-pink-950/50 dark:text-pink-300">
-                Прозрачный
-              </button>
-              <button type="button" data-bg="#FFFFFF" class="bg-toggle-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border-2 transition-all border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600">
-                Белый
-              </button>
-              <button type="button" data-bg="#000000" class="bg-toggle-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border-2 transition-all border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600">
-                Чёрный
-              </button>
-            </div>
-          </div>
-
-          <!-- Divider -->
-          <hr class="border-gray-200 dark:border-gray-800" />
-
-          <!-- 4. Image Position & Scale -->
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <label class="text-sm font-bold">Положение и размер фото</label>
-              <div class="flex items-center gap-2">
-                <button id="fitModeBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 transition-colors">
-                  Вписать (contain)
-                </button>
-                <button id="resetTransformBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-pink-600 dark:text-pink-400 transition-colors">
-                  Сброс
-                </button>
-              </div>
-            </div>
-
-            <!-- Scale -->
-            <div class="space-y-1">
-              <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400">
-                <span>Масштаб</span>
-                <span id="scaleValue" class="font-mono font-semibold">100%</span>
-              </div>
-              <input id="scaleSlider" type="range" min="30" max="250" value="100" class="w-full" />
-            </div>
-
-            <!-- Offset X -->
-            <div class="space-y-1">
-              <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400">
-                <span>Сдвиг по горизонтали (X)</span>
-                <span id="offsetXValue" class="font-mono font-semibold">0 px</span>
-              </div>
-              <input id="offsetXSlider" type="range" min="-200" max="200" value="0" class="w-full" />
-            </div>
-
-            <!-- Offset Y -->
-            <div class="space-y-1">
-              <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400">
-                <span>Сдвиг по вертикали (Y)</span>
-                <span id="offsetYValue" class="font-mono font-semibold">0 px</span>
-              </div>
-              <input id="offsetYSlider" type="range" min="-200" max="200" value="0" class="w-full" />
-            </div>
-          </div>
-
-          <!-- Divider -->
-          <hr class="border-gray-200 dark:border-gray-800" />
-
-          <!-- 5. Pill & Text Style -->
-          <div class="space-y-3">
-            <label class="block text-sm font-bold">Стиль плашки и текста</label>
-            <div class="grid grid-cols-2 gap-3">
-              <!-- Pill Color -->
-              <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 cursor-pointer">
-                <span class="text-xs font-semibold">Цвет плашки</span>
-                <input id="pillColorInput" type="color" value="#FFD6E0" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer" />
-              </label>
-              <!-- Text Color -->
-              <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 cursor-pointer">
-                <span class="text-xs font-semibold">Цвет текста</span>
-                <input id="textColorInput" type="color" value="#000000" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer" />
-              </label>
-            </div>
-
-            <!-- Font Size -->
-            <div class="space-y-1">
-              <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400">
-                <span>Размер шрифта (автоподгон)</span>
-                <span id="fontSizeValue" class="font-mono font-semibold">Авто (60 px)</span>
-              </div>
-              <input id="fontSizeSlider" type="range" min="24" max="80" value="60" class="w-full" />
-            </div>
-          </div>
-
+        <div class="field">
+          <label for="pillColor">Цвет плашки</label>
+          <input type="color" id="pillColor" value="#f9cedc" />
         </div>
-      </section>
+      </div>
 
-    </main>
+      <button id="downloadBtn" type="button">Скачать PNG 512×512</button>
+      <button id="openTabBtn" class="secondary" type="button">Открыть PNG в новой вкладке</button>
+      <button id="resetPosBtn" class="secondary" type="button">Сбросить позицию фото</button>
+      <div class="status" id="status"></div>
+    </div>
   </div>
 
   <script>
-    // --- DOM Elements ---
-    const canvas = document.getElementById('stickerCanvas');
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
-    const dropZone = document.getElementById('dropZone');
-    const dragOverlay = document.getElementById('dragOverlay');
-    const imageInput = document.getElementById('imageInput');
-    const clearImageBtn = document.getElementById('clearImageBtn');
-    const captionInput = document.getElementById('captionInput');
-    const bgButtons = document.querySelectorAll('.bg-toggle-btn');
-
-    const fitModeBtn = document.getElementById('fitModeBtn');
-    const resetTransformBtn = document.getElementById('resetTransformBtn');
-    const scaleSlider = document.getElementById('scaleSlider');
-    const offsetXSlider = document.getElementById('offsetXSlider');
-    const offsetYSlider = document.getElementById('offsetYSlider');
-    const scaleValue = document.getElementById('scaleValue');
-    const offsetXValue = document.getElementById('offsetXValue');
-    const offsetYValue = document.getElementById('offsetYValue');
-
-    const pillColorInput = document.getElementById('pillColorInput');
-    const textColorInput = document.getElementById('textColorInput');
-    const fontSizeSlider = document.getElementById('fontSizeSlider');
-    const fontSizeValue = document.getElementById('fontSizeValue');
-
+    const fileInput = document.getElementById('fileInput');
+    const textInput = document.getElementById('textInput');
+    const scaleInput = document.getElementById('scaleInput');
+    const scaleVal = document.getElementById('scaleVal');
+    const bgMode = document.getElementById('bgMode');
+    const pillColor = document.getElementById('pillColor');
     const downloadBtn = document.getElementById('downloadBtn');
-    const statusMsg = document.getElementById('statusMsg');
+    const openTabBtn = document.getElementById('openTabBtn');
+    const resetPosBtn = document.getElementById('resetPosBtn');
+    const dropZone = document.getElementById('dropZone');
+    const statusEl = document.getElementById('status');
 
-    // --- App State ---
-    const state = {
-      image: null,
-      caption: 'сим-карта',
-      background: 'transparent', // 'transparent' | '#FFFFFF' | '#000000'
-      fitMode: 'contain',        // 'contain' | 'cover'
-      scale: 1,                  // 0.3 to 2.5
-      offsetX: 0,                // px
-      offsetY: 0,                // px
-      pillColor: '#FFD6E0',
-      textColor: '#000000',
-      maxFontSize: 60,
-      autoFontSize: true,
-    };
+    let img = null;
+    let offsetX = 0;
+    let offsetY = 0;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
 
-    // Layout constants for 512x512 Telegram sticker canvas
-    const CANVAS_SIZE = 512;
-    const IMG_AREA = { x: 26, y: 20, w: 460, h: 340 };
-    const PILL = { x: 26, y: 382, w: 460, h: 92, r: 46 };
-
-    /**
-     * Draw a rounded rectangle (used for the pill capsule)
-     */
-    function drawRoundedRect(context, x, y, width, height, radius) {
-      const r = Math.min(radius, width / 2, height / 2);
-      context.beginPath();
-      context.moveTo(x + r, y);
-      context.arcTo(x + width, y, x + width, y + height, r);
-      context.arcTo(x + width, y + height, x, y + height, r);
-      context.arcTo(x, y + height, x, y, r);
-      context.arcTo(x, y, x + width, y, r);
-      context.closePath();
-    }
-
-    /**
-     * Render the complete 512x512 sticker onto the canvas
-     */
-    function renderCanvas() {
-      // 1. Clear canvas
-      ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-
-      // 2. Background fill
-      if (state.background !== 'transparent') {
-        ctx.fillStyle = state.background;
-        ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-      }
-
-      // 3. Top image area
-      ctx.save();
-      // Clip strictly to the top image box so oversized images don't cover the pill
-      drawRoundedRect(ctx, IMG_AREA.x, IMG_AREA.y, IMG_AREA.w, IMG_AREA.h, 16);
-      ctx.clip();
-
-      if (state.image) {
-        const img = state.image;
-        const imgRatio = img.naturalWidth / img.naturalHeight;
-        const boxRatio = IMG_AREA.w / IMG_AREA.h;
-
-        let drawW, drawH;
-        if (state.fitMode === 'contain') {
-          if (imgRatio > boxRatio) {
-            drawW = IMG_AREA.w;
-            drawH = IMG_AREA.w / imgRatio;
-          } else {
-            drawH = IMG_AREA.h;
-            drawW = IMG_AREA.h * imgRatio;
-          }
-        } else {
-          // cover
-          if (imgRatio > boxRatio) {
-            drawH = IMG_AREA.h;
-            drawW = IMG_AREA.h * imgRatio;
-          } else {
-            drawW = IMG_AREA.w;
-            drawH = IMG_AREA.w / imgRatio;
-          }
-        }
-
-        drawW *= state.scale;
-        drawH *= state.scale;
-
-        const centerX = IMG_AREA.x + IMG_AREA.w / 2 + state.offsetX;
-        const centerY = IMG_AREA.y + IMG_AREA.h / 2 + state.offsetY;
-        const drawX = centerX - drawW / 2;
-        const drawY = centerY - drawH / 2;
-
-        ctx.drawImage(img, drawX, drawY, drawW, drawH);
-      } else {
-        // Placeholder silhouette when no image is loaded
-        const cx = IMG_AREA.x + IMG_AREA.w / 2;
-        const cy = IMG_AREA.y + IMG_AREA.h / 2;
-
-        ctx.fillStyle = state.background === '#000000'
-          ? 'rgba(255, 255, 255, 0.12)'
-          : 'rgba(156, 163, 175, 0.22)';
-        drawRoundedRect(ctx, cx - 105, cy - 115, 210, 230, 28);
-        ctx.fill();
-
-        // Simple SIM card icon outline inside placeholder
-        ctx.strokeStyle = state.background === '#000000'
-          ? 'rgba(255, 255, 255, 0.45)'
-          : 'rgba(107, 114, 128, 0.6)';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(cx - 42, cy - 68);
-        ctx.lineTo(cx + 22, cy - 68);
-        ctx.lineTo(cx + 46, cy - 44);
-        ctx.lineTo(cx + 46, cy + 44);
-        ctx.lineTo(cx - 42, cy + 44);
-        ctx.closePath();
-        ctx.stroke();
-
-        // Chip rectangle
-        ctx.strokeRect(cx - 24, cy - 18, 48, 38);
-
-        // Prompt text
-        ctx.fillStyle = state.background === '#000000' ? '#D1D5DB' : '#6B7280';
-        ctx.font = '600 20px Inter, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('Загрузи фото', cx, cy + 82);
-      }
-      ctx.restore();
-
-      // 4. Bottom pill/capsule
-      ctx.save();
-      drawRoundedRect(ctx, PILL.x, PILL.y, PILL.w, PILL.h, PILL.r);
-      ctx.fillStyle = state.pillColor;
+    function drawRoundedPill(x, y, w, h, color) {
+      const r = h / 2;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2);
+      ctx.lineTo(x + r, y + h);
+      ctx.arc(x + r, y + r, r, Math.PI / 2, -Math.PI / 2);
+      ctx.closePath();
       ctx.fill();
-      ctx.restore();
-
-      // 5. Bold caption strictly centered inside the pill
-      const text = (state.caption || '').trim();
-      if (text.length > 0) {
-        ctx.save();
-        ctx.fillStyle = state.textColor;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        const maxTextWidth = PILL.w - 52; // Comfortable left/right padding inside pill
-        let fontSize = state.maxFontSize;
-
-        // Auto-scale font size down so long text always fits nicely inside the pill
-        ctx.font = `900 ${fontSize}px "Montserrat", "Arial Black", Impact, sans-serif`;
-        let measured = ctx.measureText(text).width;
-
-        if (measured > maxTextWidth) {
-          fontSize = Math.max(18, Math.floor(fontSize * (maxTextWidth / measured)));
-          ctx.font = `900 ${fontSize}px "Montserrat", "Arial Black", Impact, sans-serif`;
-        }
-
-        // Update UI label to reflect actual rendered size
-        fontSizeValue.textContent = measured > maxTextWidth
-          ? `Авто (${fontSize} px)`
-          : `${fontSize} px`;
-
-        const textCenterX = PILL.x + PILL.w / 2;
-        // Slight vertical nudge (+2px) compensates for visual baseline of heavy sans-serif fonts
-        const textCenterY = PILL.y + PILL.h / 2 + 2;
-
-        ctx.fillText(text, textCenterX, textCenterY);
-        ctx.restore();
-      }
     }
 
-    /**
-     * Load an image File into state.image and re-render
-     */
-    function handleImageFile(file) {
-      if (!file || !file.type.startsWith('image/')) {
-        showStatus('Пожалуйста, выбери файл изображения (PNG, JPG или WEBP).');
-        return;
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (bgMode.value === 'white') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      } else if (bgMode.value === 'black') {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
+      const boxSize = 270;
+      const boxX = (canvas.width - boxSize) / 2;
+      const boxY = 34;
+
+      if (img) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(boxX, boxY, boxSize, boxSize);
+        ctx.clip();
+
+        const scale = Number(scaleInput.value) / 100;
+        const ratio = Math.min(boxSize / img.width, boxSize / img.height);
+        const drawW = img.width * ratio * scale;
+        const drawH = img.height * ratio * scale;
+        const drawX = boxX + (boxSize - drawW) / 2 + offsetX;
+        const drawY = boxY + (boxSize - drawH) / 2 + offsetY;
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(boxX, boxY, boxSize, boxSize);
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '600 18px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Загрузи фото', canvas.width / 2, boxY + boxSize / 2);
+      }
+
+      const rawText = (textInput.value || '').trim() || 'сим-карта';
+      let fontSize = 64;
+      ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
+      const maxTextWidth = 390;
+      while (ctx.measureText(rawText).width > maxTextWidth && fontSize > 28) {
+        fontSize -= 2;
+        ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
+      }
+
+      const textWidth = ctx.measureText(rawText).width;
+      const pillH = 98;
+      const pillW = Math.min(476, Math.max(250, textWidth + 92));
+      const pillX = (canvas.width - pillW) / 2;
+      const pillY = 376;
+
+      drawRoundedPill(pillX, pillY, pillW, pillH, pillColor.value);
+
+      ctx.fillStyle = '#000000';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rawText, canvas.width / 2, pillY + pillH / 2 + 2);
+    }
+
+    function loadFile(file) {
+      if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          state.image = img;
-          resetTransform();
-          showStatus('Фото загружено!');
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          img = image;
+          offsetX = 0;
+          offsetY = 0;
+          statusEl.textContent = '';
+          render();
         };
-        img.onerror = () => {
-          showStatus('Не удалось прочитать изображение.');
-        };
-        img.src = e.target.result;
+        image.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function resetTransform() {
-      state.scale = 1;
-      state.offsetX = 0;
-      state.offsetY = 0;
-      scaleSlider.value = 100;
-      offsetXSlider.value = 0;
-      offsetYSlider.value = 0;
-      scaleValue.textContent = '100%';
-      offsetXValue.textContent = '0 px';
-      offsetYValue.textContent = '0 px';
-      renderCanvas();
+    function toPngBlob() {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('Не удалось собрать PNG'));
+        }, 'image/png');
+      });
     }
 
-    function showStatus(msg) {
-      statusMsg.textContent = msg;
-      clearTimeout(showStatus._timer);
-      showStatus._timer = setTimeout(() => {
-        statusMsg.textContent = '';
-      }, 3000);
-    }
-
-    // --- Event Listeners ---
-    imageInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) {
-        handleImageFile(e.target.files[0]);
-      }
-    });
-
-    // Click on preview box opens file picker
-    dropZone.addEventListener('click', () => imageInput.click());
-
-    // Drag & Drop support
-    ['dragenter', 'dragover'].forEach((evtName) => {
-      dropZone.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dragOverlay.classList.remove('opacity-0');
-        dropZone.classList.add('border-pink-500');
-      });
-    });
-
-    ['dragleave', 'drop'].forEach((evtName) => {
-      dropZone.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dragOverlay.classList.add('opacity-0');
-        dropZone.classList.remove('border-pink-500');
-      });
-    });
-
-    dropZone.addEventListener('drop', (e) => {
-      const files = e.dataTransfer?.files;
-      if (files && files[0]) {
-        handleImageFile(files[0]);
-      }
-    });
-
-    clearImageBtn.addEventListener('click', () => {
-      state.image = null;
-      imageInput.value = '';
-      renderCanvas();
-      showStatus('Фото удалено.');
-    });
-
-    captionInput.addEventListener('input', (e) => {
-      state.caption = e.target.value;
-      renderCanvas();
-    });
-
-    // Background toggles
-    bgButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.background = btn.dataset.bg;
-        bgButtons.forEach((b) => {
-          b.className = 'bg-toggle-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border-2 transition-all border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600';
-        });
-        btn.className = 'bg-toggle-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border-2 transition-all border-pink-500 bg-pink-50 text-pink-700 dark:bg-pink-950/50 dark:text-pink-300';
-        renderCanvas();
-      });
-    });
-
-    // Fit mode toggle
-    fitModeBtn.addEventListener('click', () => {
-      state.fitMode = state.fitMode === 'contain' ? 'cover' : 'contain';
-      fitModeBtn.textContent = state.fitMode === 'contain' ? 'Вписать (contain)' : 'Заполнить (cover)';
-      renderCanvas();
-    });
-
-    resetTransformBtn.addEventListener('click', resetTransform);
-
-    // Transform sliders
-    scaleSlider.addEventListener('input', (e) => {
-      const val = Number(e.target.value);
-      state.scale = val / 100;
-      scaleValue.textContent = `${val}%`;
-      renderCanvas();
-    });
-
-    offsetXSlider.addEventListener('input', (e) => {
-      const val = Number(e.target.value);
-      state.offsetX = val;
-      offsetXValue.textContent = `${val} px`;
-      renderCanvas();
-    });
-
-    offsetYSlider.addEventListener('input', (e) => {
-      const val = Number(e.target.value);
-      state.offsetY = val;
-      offsetYValue.textContent = `${val} px`;
-      renderCanvas();
-    });
-
-    // Pill & Text colors
-    pillColorInput.addEventListener('input', (e) => {
-      state.pillColor = e.target.value;
-      renderCanvas();
-    });
-
-    textColorInput.addEventListener('input', (e) => {
-      state.textColor = e.target.value;
-      renderCanvas();
-    });
-
-    fontSizeSlider.addEventListener('input', (e) => {
-      state.maxFontSize = Number(e.target.value);
-      renderCanvas();
-    });
-
-    // Download 512x512 PNG
-    downloadBtn.addEventListener('click', () => {
+    async function handleDownload() {
       try {
-        const dataUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        const safeName = (state.caption || 'sticker')
-          .trim()
-          .toLowerCase()
-          .replace(/[^a-zа-яё0-9-_]+/gi, '_')
-          .slice(0, 24) || 'sticker';
-        link.download = `${safeName}_512x512.png`;
-        link.href = dataUrl;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        showStatus('Стикер скачан! Можно загружать в @Stickers.');
+        const blob = await toPngBlob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sticker-512x512.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        const inTelegram = Boolean(tg && tg.initData);
+        if (inTelegram) {
+          window.open(url, '_blank');
+          statusEl.textContent = 'Открыл PNG в новом окне — зажми картинку для сохранения.';
+        } else {
+          statusEl.textContent = 'PNG 512×512 отправлен на скачивание.';
+        }
+        setTimeout(() => URL.revokeObjectURL(url), 20000);
       } catch (err) {
-        showStatus('Ошибка при сохранении PNG.');
+        statusEl.textContent = 'Ошибка: ' + err.message;
       }
+    }
+
+    async function handleOpenTab() {
+      try {
+        const blob = await toPngBlob();
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        statusEl.textContent = 'PNG открыт в новой вкладке.';
+        setTimeout(() => URL.revokeObjectURL(url), 20000);
+      } catch (err) {
+        statusEl.textContent = 'Ошибка: ' + err.message;
+      }
+    }
+
+    fileInput.addEventListener('change', (e) => loadFile(e.target.files[0]));
+    textInput.addEventListener('input', render);
+    pillColor.addEventListener('input', render);
+    bgMode.addEventListener('change', render);
+    scaleInput.addEventListener('input', () => {
+      scaleVal.textContent = scaleInput.value + '%';
+      render();
     });
 
-    // Initial render (and re-render once web fonts are ready for crisp Montserrat Black)
-    renderCanvas();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => renderCanvas());
-    }
+    resetPosBtn.addEventListener('click', () => {
+      offsetX = 0;
+      offsetY = 0;
+      render();
+    });
+
+    downloadBtn.addEventListener('click', handleDownload);
+    openTabBtn.addEventListener('click', handleOpenTab);
+
+    dropZone.addEventListener('dragover', (e) => e.preventDefault());
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      loadFile(e.dataTransfer.files[0]);
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const factor = canvas.width / canvas.getBoundingClientRect().width;
+      offsetX += (e.clientX - lastX) * factor;
+      offsetY += (e.clientY - lastY) * factor;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      render();
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    render();
   </script>
 </body>
 </html>
