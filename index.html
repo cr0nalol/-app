@@ -14,7 +14,7 @@
       --accent: #ff4d94;
       --border: #e695b5;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -117,12 +117,41 @@
       font-size: 13px;
       color: #b01858;
       min-height: 18px;
+      word-break: break-word;
     }
     .bottom-stripe {
       width: calc(100% + 32px);
       margin-left: -16px;
       height: 48px;
       background: #000BFD;
+    }
+
+    /* Модалка для сохранения в Telegram WebView */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 15, 34, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 2px solid #d62872;
+      padding: 16px;
+      border-radius: 2px;
+    }
+    .modal-box img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: block;
+      background: repeating-conic-gradient(#f8c2d6 0% 25%, #ffe3ed 0% 50%) 50% / 20px 20px;
+      border: 2px dashed var(--border);
     }
   </style>
 </head>
@@ -172,13 +201,24 @@
       </div>
 
       <button id="downloadBtn" type="button">Скачать платно</button>
-      <button id="openTabBtn" class="secondary" type="button">Открыть пикчу в новой вкладке</button>
+      <button id="openTabBtn" class="secondary" type="button">Показать PNG для сохранения</button>
       <button id="resetPosBtn" class="secondary" type="button">вернуть фота туда где было</button>
       <div class="status" id="status"></div>
     </div>
   </div>
 
   <div class="bottom-stripe"></div>
+
+  <div class="modal" id="saveModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="hint" style="margin: 0 0 10px; color: var(--text); font-weight: 700;">
+        В Telegram зажми картинку → «Сохранить» (или нажми «Поделиться»)
+      </div>
+      <img id="modalImg" alt="virus.png" />
+      <button id="shareBtn" type="button">Поделиться / сохранить файл</button>
+      <button id="closeModalBtn" class="secondary" type="button">Закрыть</button>
+    </div>
+  </div>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
@@ -201,12 +241,22 @@
     const dropZone = document.getElementById('dropZone');
     const statusEl = document.getElementById('status');
 
+    const saveModal = document.getElementById('saveModal');
+    const modalImg = document.getElementById('modalImg');
+    const shareBtn = document.getElementById('shareBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
     let img = null;
     let offsetX = 0;
     let offsetY = 0;
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
+    let lastBlob = null;
+
+    function isTelegramWebView() {
+      return Boolean(tg && tg.platform && tg.platform !== 'unknown' && (tg.initData || /Telegram/i.test(navigator.userAgent)));
+    }
 
     function drawRoundedPill(x, y, w, h, color) {
       const r = h / 2;
@@ -308,9 +358,42 @@
       });
     }
 
+    function openSaveModal(blob) {
+      lastBlob = blob;
+      const dataUrl = canvas.toDataURL('image/png');
+      modalImg.src = dataUrl;
+      saveModal.classList.add('open');
+    }
+
+    async function tryNativeShare(blob) {
+      const file = new File([blob], 'virus.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'virus.png' });
+        return true;
+      }
+      return false;
+    }
+
     async function handleDownload() {
       try {
         const blob = await toPngBlob();
+        lastBlob = blob;
+
+        if (isTelegramWebView()) {
+          try {
+            const shared = await tryNativeShare(blob);
+            if (shared) {
+              statusEl.textContent = 'Готово, файл передан.';
+              return;
+            }
+          } catch (_) {
+            // Пользователь отменил шаринг или WebView не поддерживает — открываем модалку
+          }
+          openSaveModal(blob);
+          statusEl.textContent = 'В Telegram прямое скачивание режется — сохрани из окна.';
+          return;
+        }
+
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -318,15 +401,8 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
-
-        const inTelegram = Boolean(tg && tg.initData);
-        if (inTelegram) {
-          window.open(url, '_blank');
-          statusEl.textContent = 'Открыл пикчу в новом окне — зажми картинку для сохранения.';
-        } else {
-          statusEl.textContent = 'вирус отправлен на скачивание.';
-        }
-        setTimeout(() => URL.revokeObjectURL(url), 20000);
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+        statusEl.textContent = 'вирус отправлен на скачивание.';
       } catch (err) {
         statusEl.textContent = 'Ошибка: ' + err.message;
       }
@@ -335,14 +411,38 @@
     async function handleOpenTab() {
       try {
         const blob = await toPngBlob();
+        if (isTelegramWebView()) {
+          openSaveModal(blob);
+          statusEl.textContent = 'Открыл превью внутри Telegram.';
+          return;
+        }
         const url = URL.createObjectURL(blob);
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener,noreferrer');
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
         statusEl.textContent = 'пикча в новой вкладке.';
-        setTimeout(() => URL.revokeObjectURL(url), 20000);
       } catch (err) {
         statusEl.textContent = 'Ошибка: ' + err.message;
       }
     }
+
+    shareBtn.addEventListener('click', async () => {
+      try {
+        const blob = lastBlob || await toPngBlob();
+        const ok = await tryNativeShare(blob);
+        if (!ok) {
+          statusEl.textContent = 'Поделиться файлом тут нельзя — зажми картинку выше.';
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          statusEl.textContent = 'Не вышло поделиться: ' + err.message;
+        }
+      }
+    });
+
+    closeModalBtn.addEventListener('click', () => saveModal.classList.remove('open'));
+    saveModal.addEventListener('click', (e) => {
+      if (e.target === saveModal) saveModal.classList.remove('open');
+    });
 
     fileInput.addEventListener('change', (e) => loadFile(e.target.files[0]));
     textInput.addEventListener('input', render);
