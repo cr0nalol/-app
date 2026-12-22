@@ -1,490 +1,748 @@
 <!doctype html>
+
 <html lang="ru">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>дибилизация.cum</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #ffebf2;
-      --panel: #ffd6e5;
-      --text: #3a0f22;
-      --muted: #7a3252;
-      --accent: #ff4d94;
-      --border: #e695b5;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px 16px 0 16px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    .app {
-      width: 100%;
-      max-width: 920px;
-      margin: 0 auto 24px auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      flex: 1;
-    }
-    @media (max-width: 760px) {
-      .app { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--panel);
-      border: 2px solid var(--border);
-      border-radius: 2px;
-      padding: 16px;
-    }
-    h1 {
-      margin: 0 0 12px;
-      font-size: 20px;
-    }
-    .preview-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: repeating-conic-gradient(#f8c2d6 0% 25%, #ffe3ed 0% 50%) 50% / 20px 20px;
-      border-radius: 0;
-      padding: 12px;
-      border: 2px dashed var(--border);
-    }
-    canvas {
-      width: 100%;
-      max-width: 420px;
-      height: auto;
-      aspect-ratio: 1 / 1;
-      border-radius: 0;
-      touch-action: none;
-    }
-    .field { margin-bottom: 12px; }
-    label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    input[type="text"], input[type="color"], select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 2px;
-      border: 2px solid var(--border);
-      background: #fff5f8;
-      color: var(--text);
-      font-size: 15px;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    button {
-      width: 100%;
-      padding: 12px 14px;
-      border: 2px solid #d62872;
-      border-radius: 2px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      background: var(--accent);
-      color: #ffffff;
-      margin-top: 8px;
-    }
-    button.secondary {
-      background: #ffc0d7;
-      border-color: var(--border);
-      color: var(--text);
-    }
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.4;
-    }
-    .status {
-      margin-top: 8px;
-      font-size: 13px;
-      color: #b01858;
-      min-height: 18px;
-      word-break: break-word;
-    }
-    .bottom-stripe {
-      width: calc(100% + 32px);
-      margin-left: -16px;
-      height: 48px;
-      background: #000BFD;
-    }
 
-    /* Модалка для сохранения в Telegram WebView */
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(58, 15, 34, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      width: 100%;
-      max-width: 420px;
-      background: var(--panel);
-      border: 2px solid #d62872;
-      padding: 16px;
-      border-radius: 2px;
-    }
-    .modal-box img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      display: block;
-      background: repeating-conic-gradient(#f8c2d6 0% 25%, #ffe3ed 0% 50%) 50% / 20px 20px;
-      border: 2px dashed var(--border);
-    }
-  </style>
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>дибилизация.cum</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+
+:root {
+
+--bg: #ffebf2;
+
+--panel: #ffd6e5;
+
+--text: #3a0f22;
+
+--muted: #7a3252;
+
+--accent: #ff4d94;
+
+--border: #e695b5;
+
+}
+
+    { box-sizing: border-box; }
+
+body {
+
+margin: 0;
+
+font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+
+background: var(--bg);
+
+color: var(--text);
+
+padding: 16px 16px 0 16px;
+
+min-height: 100vh;
+
+display: flex;
+
+flex-direction: column;
+
+}
+
+.app {
+
+width: 100%;
+
+max-width: 920px;
+
+margin: 0 auto 24px auto;
+
+display: grid;
+
+grid-template-columns: 1fr 1fr;
+
+gap: 20px;
+
+flex: 1;
+
+}
+
+@media (max-width: 760px) {
+
+.app { grid-template-columns: 1fr; }
+
+}
+
+.card {
+
+background: var(--panel);
+
+border: 2px solid var(--border);
+
+border-radius: 2px;
+
+padding: 16px;
+
+}
+
+h1 {
+
+margin: 0 0 12px;
+
+font-size: 20px;
+
+}
+
+.preview-wrap {
+
+display: flex;
+
+justify-content: center;
+
+align-items: center;
+
+background: repeating-conic-gradient(#f8c2d6 0% 25%, #ffe3ed 0% 50%) 50% / 20px 20px;
+
+border-radius: 0;
+
+padding: 12px;
+
+border: 2px dashed var(--border);
+
+}
+
+canvas {
+
+width: 100%;
+
+max-width: 420px;
+
+height: auto;
+
+aspect-ratio: 1 / 1;
+
+border-radius: 0;
+
+touch-action: none;
+
+}
+
+.field { margin-bottom: 12px; }
+
+label {
+
+display: block;
+
+font-size: 13px;
+
+color: var(--muted);
+
+margin-bottom: 6px;
+
+}
+
+input[type="text"], input[type="color"], select {
+
+width: 100%;
+
+padding: 10px 12px;
+
+border-radius: 2px;
+
+border: 2px solid var(--border);
+
+background: #fff5f8;
+
+color: var(--text);
+
+font-size: 15px;
+
+}
+
+input[type="range"] {
+
+width: 100%;
+
+accent-color: var(--accent);
+
+}
+
+.row {
+
+display: grid;
+
+grid-template-columns: 1fr 1fr;
+
+gap: 10px;
+
+}
+
+button {
+
+width: 100%;
+
+padding: 12px 14px;
+
+border: 2px solid #d62872;
+
+border-radius: 2px;
+
+font-size: 15px;
+
+font-weight: 700;
+
+cursor: pointer;
+
+background: var(--accent);
+
+color: #ffffff;
+
+margin-top: 8px;
+
+}
+
+button.secondary {
+
+background: #ffc0d7;
+
+border-color: var(--border);
+
+color: var(--text);
+
+}
+
+.hint {
+
+font-size: 12px;
+
+color: var(--muted);
+
+margin-top: 8px;
+
+line-height: 1.4;
+
+}
+
+.status {
+
+margin-top: 8px;
+
+font-size: 13px;
+
+color: #b01858;
+
+min-height: 18px;
+
+}
+
+.bottom-stripe {
+
+width: calc(100% + 32px);
+
+margin-left: -16px;
+
+height: 48px;
+
+background: #000BFD;
+
+}
+
+</style>
+
 </head>
+
 <body>
-  <div class="app">
-    <div class="card">
-      <h1>сделай красиво</h1>
-      <div class="preview-wrap" id="dropZone">
-        <canvas id="canvas" width="512" height="512"></canvas>
-      </div>
-      <div class="hint">
-        картинку двииигать можнаааа алоооо.
-      </div>
-    </div>
 
-    <div class="card">
-      <h1>потыкать чтоб воркало</h1>
+<div class="app">
 
-      <div class="field">
-        <label for="fileInput">фотку загрузи</label>
-        <input type="file" id="fileInput" accept="image/*" />
-      </div>
+<div class="card">
 
-      <div class="field">
-        <label for="textInput">напиши сююдда давай</label>
-        <input type="text" id="textInput" value="сим-карта" placeholder="например: ко-шка" />
-      </div>
+<h1>сделай красиво</h1>
 
-      <div class="field">
-        <label for="scaleInput">размер фотк: <span id="scaleVal">100%</span></label>
-        <input type="range" id="scaleInput" min="30" max="220" value="100" />
-      </div>
+<div class="preview-wrap" id="dropZone">
 
-      <div class="row">
-        <div class="field">
-          <label for="bgMode">Фон</label>
-          <select id="bgMode">
-            <option value="transparent">Прозрачный</option>
-            <option value="white">Белый</option>
-            <option value="black">Чёрный</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="pillColor">Цвет бабла</label>
-          <input type="color" id="pillColor" value="#f9cedc" />
-        </div>
-      </div>
+<canvas id="canvas" width="512" height="512"></canvas>
 
-      <button id="downloadBtn" type="button">Скачать платно</button>
-      <button id="openTabBtn" class="secondary" type="button">открыть в пичку новой вкладке</button>
-      <button id="resetPosBtn" class="secondary" type="button">вернуть фота туда где было</button>
-      <div class="status" id="status"></div>
-    </div>
-  </div>
+</div>
 
-  <div class="bottom-stripe"></div>
+<div class="hint">
 
-  <div class="modal" id="saveModal" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="hint" style="margin: 0 0 10px; color: var(--text); font-weight: 700;">
-        зажми чтоб скачать крч
-      </div>
-      <img id="modalImg" alt="virus.png" />
-      <button id="shareBtn" type="button">скачать вирус хз </button>
-      <button id="closeModalBtn" class="secondary" type="button">уйди</button>
-    </div>
-  </div>
+картинку двииигать можнаааа алоооо.
 
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+</div>
 
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    const fileInput = document.getElementById('fileInput');
-    const textInput = document.getElementById('textInput');
-    const scaleInput = document.getElementById('scaleInput');
-    const scaleVal = document.getElementById('scaleVal');
-    const bgMode = document.getElementById('bgMode');
-    const pillColor = document.getElementById('pillColor');
-    const downloadBtn = document.getElementById('downloadBtn');
-    const openTabBtn = document.getElementById('openTabBtn');
-    const resetPosBtn = document.getElementById('resetPosBtn');
-    const dropZone = document.getElementById('dropZone');
-    const statusEl = document.getElementById('status');
+</div>
 
-    const saveModal = document.getElementById('saveModal');
-    const modalImg = document.getElementById('modalImg');
-    const shareBtn = document.getElementById('shareBtn');
-    const closeModalBtn = document.getElementById('closeModalBtn');
 
-    let img = null;
-    let offsetX = 0;
-    let offsetY = 0;
-    let dragging = false;
-    let lastX = 0;
-    let lastY = 0;
-    let lastBlob = null;
+<div class="card">
 
-    function isTelegramWebView() {
-      return Boolean(tg && tg.platform && tg.platform !== 'unknown' && (tg.initData || /Telegram/i.test(navigator.userAgent)));
-    }
+<h1>потыкать чтоб воркало</h1>
 
-    function drawRoundedPill(x, y, w, h, color) {
-      const r = h / 2;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2);
-      ctx.lineTo(x + r, y + h);
-      ctx.arc(x + r, y + r, r, Math.PI / 2, -Math.PI / 2);
-      ctx.closePath();
-      ctx.fill();
-    }
 
-    function render() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+<div class="field">
 
-      if (bgMode.value === 'white') {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      } else if (bgMode.value === 'black') {
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
+<label for="fileInput">фотку загрузи</label>
 
-      const boxSize = 270;
-      const boxX = (canvas.width - boxSize) / 2;
-      const boxY = 34;
+<input type="file" id="fileInput" accept="image/*" />
 
-      if (img) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(boxX, boxY, boxSize, boxSize);
-        ctx.clip();
+</div>
 
-        const scale = Number(scaleInput.value) / 100;
-        const ratio = Math.min(boxSize / img.width, boxSize / img.height);
-        const drawW = img.width * ratio * scale;
-        const drawH = img.height * ratio * scale;
-        const drawX = boxX + (boxSize - drawW) / 2 + offsetX;
-        const drawY = boxY + (boxSize - drawH) / 2 + offsetY;
-        ctx.drawImage(img, drawX, drawY, drawW, drawH);
-        ctx.restore();
-      } else {
-        ctx.fillStyle = 'rgba(255,77,148,0.12)';
-        ctx.fillRect(boxX, boxY, boxSize, boxSize);
-        ctx.fillStyle = '#7a3252';
-        ctx.font = '600 18px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Загрузи фото', canvas.width / 2, boxY + boxSize / 2);
-      }
 
-      const rawText = (textInput.value || '').trim() || 'сим-карта';
-      let fontSize = 64;
-      ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
-      const maxTextWidth = 390;
-      while (ctx.measureText(rawText).width > maxTextWidth && fontSize > 28) {
-        fontSize -= 2;
-        ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
-      }
+<div class="field">
 
-      const textWidth = ctx.measureText(rawText).width;
-      const pillH = 98;
-      const pillW = Math.min(476, Math.max(250, textWidth + 92));
-      const pillX = (canvas.width - pillW) / 2;
-      const pillY = 376;
+<label for="textInput">напиши сююдда давай</label>
 
-      drawRoundedPill(pillX, pillY, pillW, pillH, pillColor.value);
+<input type="text" id="textInput" value="сим-карта" placeholder="например: ко-шка" />
 
-      ctx.fillStyle = '#000000';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(rawText, canvas.width / 2, pillY + pillH / 2 + 2);
-    }
+</div>
 
-    function loadFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const image = new Image();
-        image.onload = () => {
-          img = image;
-          offsetX = 0;
-          offsetY = 0;
-          statusEl.textContent = '';
-          render();
-        };
-        image.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
 
-    function toPngBlob() {
-      return new Promise((resolve, reject) => {
-        canvas.toBlob((blob) => {
-          if (blob) resolve(blob);
-          else reject(new Error('Не удалось чота хз'));
-        }, 'image/png');
-      });
-    }
+<div class="field">
 
-    function openSaveModal(blob) {
-      lastBlob = blob;
-      const dataUrl = canvas.toDataURL('image/png');
-      modalImg.src = dataUrl;
-      saveModal.classList.add('open');
-    }
+<label for="scaleInput">размер фотк: <span id="scaleVal">100%</span></label>
 
-    async function tryNativeShare(blob) {
-      const file = new File([blob], 'virus.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'virus.png' });
-        return true;
-      }
-      return false;
-    }
+<input type="range" id="scaleInput" min="30" max="220" value="100" />
 
-    async function handleDownload() {
-      try {
-        const blob = await toPngBlob();
-        lastBlob = blob;
+</div>
 
-        if (isTelegramWebView()) {
-          try {
-            const shared = await tryNativeShare(blob);
-            if (shared) {
-              statusEl.textContent = 'Готово, файл передан.';
-              return;
-            }
-          } catch (_) {
-            // Пользователь отменил шаринг или WebView не поддерживает — открываем модалку
-          }
-          openSaveModal(blob);
-          statusEl.textContent = 'В Telegram прямое скачивание режется — сохрани из окна.';
-          return;
-        }
 
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'virus.png';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 15000);
-        statusEl.textContent = 'вирус отправлен на скачивание.';
-      } catch (err) {
-        statusEl.textContent = 'Ошибка: ' + err.message;
-      }
-    }
+<div class="row">
 
-    async function handleOpenTab() {
-      try {
-        const blob = await toPngBlob();
-        if (isTelegramWebView()) {
-          openSaveModal(blob);
-          statusEl.textContent = 'Открыл превью внутри Telegram.';
-          return;
-        }
-        const url = URL.createObjectURL(blob);
-        window.open(url, '_blank', 'noopener,noreferrer');
-        setTimeout(() => URL.revokeObjectURL(url), 15000);
-        statusEl.textContent = 'пикча в новой вкладке.';
-      } catch (err) {
-        statusEl.textContent = 'Ошибка: ' + err.message;
-      }
-    }
+<div class="field">
 
-    shareBtn.addEventListener('click', async () => {
-      try {
-        const blob = lastBlob || await toPngBlob();
-        const ok = await tryNativeShare(blob);
-        if (!ok) {
-          statusEl.textContent = 'Поделиться файлом тут нельзя — зажми картинку выше.';
-        }
-      } catch (err) {
-        if (err && err.name !== 'AbortError') {
-          statusEl.textContent = 'Не вышло поделиться: ' + err.message;
-        }
-      }
-    });
+<label for="bgMode">Фон</label>
 
-    closeModalBtn.addEventListener('click', () => saveModal.classList.remove('open'));
-    saveModal.addEventListener('click', (e) => {
-      if (e.target === saveModal) saveModal.classList.remove('open');
-    });
+<select id="bgMode">
 
-    fileInput.addEventListener('change', (e) => loadFile(e.target.files[0]));
-    textInput.addEventListener('input', render);
-    pillColor.addEventListener('input', render);
-    bgMode.addEventListener('change', render);
-    scaleInput.addEventListener('input', () => {
-      scaleVal.textContent = scaleInput.value + '%';
-      render();
-    });
+<option value="transparent">Прозрачный</option>
 
-    resetPosBtn.addEventListener('click', () => {
-      offsetX = 0;
-      offsetY = 0;
-      render();
-    });
+<option value="white">Белый</option>
 
-    downloadBtn.addEventListener('click', handleDownload);
-    openTabBtn.addEventListener('click', handleOpenTab);
+<option value="black">Чёрный</option>
 
-    dropZone.addEventListener('dragover', (e) => e.preventDefault());
-    dropZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      loadFile(e.dataTransfer.files[0]);
-    });
+</select>
 
-    canvas.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const factor = canvas.width / canvas.getBoundingClientRect().width;
-      offsetX += (e.clientX - lastX) * factor;
-      offsetY += (e.clientY - lastY) * factor;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      render();
-    });
-    window.addEventListener('pointerup', () => { dragging = false; });
+</div>
 
-    render();
-  </script>
+<div class="field">
+
+<label for="pillColor">Цвет бабла</label>
+
+<input type="color" id="pillColor" value="#f9cedc" />
+
+</div>
+
+</div>
+
+
+<button id="downloadBtn" type="button">Скачать платно</button>
+
+<button id="openTabBtn" class="secondary" type="button">Открыть пикчу в новой вкладке</button>
+
+<button id="resetPosBtn" class="secondary" type="button">вернуть фота туда где было</button>
+
+<div class="status" id="status"></div>
+
+</div>
+
+</div>
+
+
+<div class="bottom-stripe"></div>
+
+
+<script>
+
+const tg = window.Telegram && window.Telegram.WebApp;
+
+if (tg) {
+
+tg.ready();
+
+tg.expand();
+
+}
+
+
+const canvas = document.getElementById('canvas');
+
+const ctx = canvas.getContext('2d');
+
+const fileInput = document.getElementById('fileInput');
+
+const textInput = document.getElementById('textInput');
+
+const scaleInput = document.getElementById('scaleInput');
+
+const scaleVal = document.getElementById('scaleVal');
+
+const bgMode = document.getElementById('bgMode');
+
+const pillColor = document.getElementById('pillColor');
+
+const downloadBtn = document.getElementById('downloadBtn');
+
+const openTabBtn = document.getElementById('openTabBtn');
+
+const resetPosBtn = document.getElementById('resetPosBtn');
+
+const dropZone = document.getElementById('dropZone');
+
+const statusEl = document.getElementById('status');
+
+
+let img = null;
+
+let offsetX = 0;
+
+let offsetY = 0;
+
+let dragging = false;
+
+let lastX = 0;
+
+let lastY = 0;
+
+
+function drawRoundedPill(x, y, w, h, color) {
+
+const r = h / 2;
+
+ctx.fillStyle = color;
+
+ctx.beginPath();
+
+ctx.moveTo(x + r, y);
+
+ctx.lineTo(x + w - r, y);
+
+ctx.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2);
+
+ctx.lineTo(x + r, y + h);
+
+ctx.arc(x + r, y + r, r, Math.PI / 2, -Math.PI / 2);
+
+ctx.closePath();
+
+ctx.fill();
+
+}
+
+
+function render() {
+
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+
+if (bgMode.value === 'white') {
+
+ctx.fillStyle = '#ffffff';
+
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+} else if (bgMode.value === 'black') {
+
+ctx.fillStyle = '#000000';
+
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+}
+
+
+const boxSize = 270;
+
+const boxX = (canvas.width - boxSize) / 2;
+
+const boxY = 34;
+
+
+if (img) {
+
+ctx.save();
+
+ctx.beginPath();
+
+ctx.rect(boxX, boxY, boxSize, boxSize);
+
+ctx.clip();
+
+
+const scale = Number(scaleInput.value) / 100;
+
+const ratio = Math.min(boxSize / img.width, boxSize / img.height);
+
+const drawW = img.width * ratio * scale;
+
+const drawH = img.height * ratio * scale;
+
+const drawX = boxX + (boxSize - drawW) / 2 + offsetX;
+
+const drawY = boxY + (boxSize - drawH) / 2 + offsetY;
+
+ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+ctx.restore();
+
+} else {
+
+ctx.fillStyle = 'rgba(255,77,148,0.12)';
+
+ctx.fillRect(boxX, boxY, boxSize, boxSize);
+
+ctx.fillStyle = '#7a3252';
+
+ctx.font = '600 18px system-ui, sans-serif';
+
+ctx.textAlign = 'center';
+
+ctx.fillText('Загрузи фото', canvas.width / 2, boxY + boxSize / 2);
+
+}
+
+
+const rawText = (textInput.value || '').trim() || 'сим-карта';
+
+let fontSize = 64;
+
+ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
+
+const maxTextWidth = 390;
+
+while (ctx.measureText(rawText).width > maxTextWidth && fontSize > 28) {
+
+fontSize -= 2;
+
+ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
+
+}
+
+
+const textWidth = ctx.measureText(rawText).width;
+
+const pillH = 98;
+
+const pillW = Math.min(476, Math.max(250, textWidth + 92));
+
+const pillX = (canvas.width - pillW) / 2;
+
+const pillY = 376;
+
+
+drawRoundedPill(pillX, pillY, pillW, pillH, pillColor.value);
+
+
+ctx.fillStyle = '#000000';
+
+ctx.textAlign = 'center';
+
+ctx.textBaseline = 'middle';
+
+ctx.fillText(rawText, canvas.width / 2, pillY + pillH / 2 + 2);
+
+}
+
+
+function loadFile(file) {
+
+if (!file) return;
+
+const reader = new FileReader();
+
+reader.onload = () => {
+
+const image = new Image();
+
+image.onload = () => {
+
+img = image;
+
+offsetX = 0;
+
+offsetY = 0;
+
+statusEl.textContent = '';
+
+render();
+
+};
+
+image.src = reader.result;
+
+};
+
+reader.readAsDataURL(file);
+
+}
+
+
+function toPngBlob() {
+
+return new Promise((resolve, reject) => {
+
+canvas.toBlob((blob) => {
+
+if (blob) resolve(blob);
+
+else reject(new Error('Не удалось чота хз'));
+
+}, 'image/png');
+
+});
+
+}
+
+
+async function handleDownload() {
+
+try {
+
+const blob = await toPngBlob();
+
+const url = URL.createObjectURL(blob);
+
+const a = document.createElement('a');
+
+a.href = url;
+
+a.download = 'virus.png';
+
+document.body.appendChild(a);
+
+a.click();
+
+a.remove();
+
+
+const inTelegram = Boolean(tg && tg.initData);
+
+if (inTelegram) {
+
+window.open(url, '_blank');
+
+statusEl.textContent = 'Открыл пикчу в новом окне — зажми картинку для сохранения.';
+
+} else {
+
+statusEl.textContent = 'вирус отправлен на скачивание.';
+
+}
+
+setTimeout(() => URL.revokeObjectURL(url), 20000);
+
+} catch (err) {
+
+statusEl.textContent = 'Ошибка: ' + err.message;
+
+}
+
+}
+
+
+async function handleOpenTab() {
+
+try {
+
+const blob = await toPngBlob();
+
+const url = URL.createObjectURL(blob);
+
+window.open(url, '_blank');
+
+statusEl.textContent = 'пикча в новой вкладке.';
+
+setTimeout(() => URL.revokeObjectURL(url), 20000);
+
+} catch (err) {
+
+statusEl.textContent = 'Ошибка: ' + err.message;
+
+}
+
+}
+
+
+fileInput.addEventListener('change', (e) => loadFile(e.target.files[0]));
+
+textInput.addEventListener('input', render);
+
+pillColor.addEventListener('input', render);
+
+bgMode.addEventListener('change', render);
+
+scaleInput.addEventListener('input', () => {
+
+scaleVal.textContent = scaleInput.value + '%';
+
+render();
+
+});
+
+
+resetPosBtn.addEventListener('click', () => {
+
+offsetX = 0;
+
+offsetY = 0;
+
+render();
+
+});
+
+
+downloadBtn.addEventListener('click', handleDownload);
+
+openTabBtn.addEventListener('click', handleOpenTab);
+
+
+dropZone.addEventListener('dragover', (e) => e.preventDefault());
+
+dropZone.addEventListener('drop', (e) => {
+
+e.preventDefault();
+
+loadFile(e.dataTransfer.files[0]);
+
+});
+
+
+canvas.addEventListener('pointerdown', (e) => {
+
+dragging = true;
+
+lastX = e.clientX;
+
+lastY = e.clientY;
+
+});
+
+window.addEventListener('pointermove', (e) => {
+
+if (!dragging) return;
+
+const factor = canvas.width / canvas.getBoundingClientRect().width;
+
+offsetX += (e.clientX - lastX) * factor;
+
+offsetY += (e.clientY - lastY) * factor;
+
+lastX = e.clientX;
+
+lastY = e.clientY;
+
+render();
+
+});
+
+window.addEventListener('pointerup', () => { dragging = false; });
+
+
+render();
+
+</script>
+
 </body>
+
 </html>
