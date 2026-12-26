@@ -105,6 +105,11 @@
       border-color: var(--border);
       color: var(--text);
     }
+    button.secondary.active {
+      background: #3a0f22;
+      border-color: #3a0f22;
+      color: #ffebf2;
+    }
     button.pay-btn {
       background: #fff5f8;
       border: 2px solid #d62872;
@@ -301,7 +306,7 @@
         <canvas id="canvas" width="512" height="512"></canvas>
       </div>
       <div class="hint">
-        картинку двииигать можнаааа алоооо.
+        картинку двииигать можнаааа алоооо. Нажми <b>расстянуть</b>, чтобы тянуть фото за рамку и ручки как в Clip Studio.
       </div>
     </div>
 
@@ -340,6 +345,7 @@
 
       <button id="downloadBtn" type="button">Скачать платно</button>
       <button id="openTabBtn" class="secondary" type="button">Открыть пикчу в новой вкладке</button>
+      <button id="stretchBtn" class="secondary" type="button" aria-pressed="false">расстянуть</button>
       <button id="resetPosBtn" class="secondary" type="button">вернуть фота туда где было</button>
       <div class="status" id="status"></div>
 
@@ -399,6 +405,7 @@
     const pillColor = document.getElementById('pillColor');
     const downloadBtn = document.getElementById('downloadBtn');
     const openTabBtn = document.getElementById('openTabBtn');
+    const stretchBtn = document.getElementById('stretchBtn');
     const resetPosBtn = document.getElementById('resetPosBtn');
     const dropZone = document.getElementById('dropZone');
     const statusEl = document.getElementById('status');
@@ -443,25 +450,70 @@
       notif.className = 'notif-bubble';
       notif.innerHTML = '<span>-5000 ₽</span><span class="sub">списание</span>';
 
-      // Новое уведомление вставляем сверху, старые сдвигаются вниз
       notifStream.prepend(notif);
 
-      // Если уведомлений стало больше MAX_NOTIFS — убираем нижние
       const items = Array.from(notifStream.children).filter(el => el.dataset.removing !== '1');
       if (items.length > MAX_NOTIFS) {
         items.slice(MAX_NOTIFS).forEach(removeNotif);
       }
 
-      // Автоматически исчезает через 3 секунды
       setTimeout(() => removeNotif(notif), 3000);
     });
 
+    // Параметры фото и трансформации (в координатах холста 512x512)
+    const BOX_SIZE = 330;
+    const BOX_X = (canvas.width - BOX_SIZE) / 2;
+    const BOX_Y = 18;
+
     let img = null;
+    let baseW = 0;
+    let baseH = 0;
     let offsetX = 0;
     let offsetY = 0;
-    let dragging = false;
+    let stretchX = 1;
+    let stretchY = 1;
+
+    let stretchMode = false;
+    let dragMode = null; // 'move' | 'handle'
+    let activeHandle = null; // 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
     let lastX = 0;
     let lastY = 0;
+    let startRect = null;
+    let startPointer = null;
+
+    function setStretchMode(active) {
+      stretchMode = active;
+      stretchBtn.classList.toggle('active', stretchMode);
+      stretchBtn.setAttribute('aria-pressed', String(stretchMode));
+      stretchBtn.textContent = stretchMode ? 'расстянуть: вкл' : 'расстянуть';
+      canvas.style.cursor = stretchMode ? 'move' : (img ? 'grab' : 'default');
+      render(stretchMode);
+    }
+
+    function getImageRect() {
+      const scale = Number(scaleInput.value) / 100;
+      const w = baseW * scale * stretchX;
+      const h = baseH * scale * stretchY;
+      const x = BOX_X + (BOX_SIZE - w) / 2 + offsetX;
+      const y = BOX_Y + (BOX_SIZE - h) / 2 + offsetY;
+      return { x, y, w, h };
+    }
+
+    function getHandles(rect) {
+      const { x, y, w, h } = rect;
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      return [
+        { id: 'nw', x, y, cursor: 'nwse-resize' },
+        { id: 'n',  x: cx, y, cursor: 'ns-resize' },
+        { id: 'ne', x: x + w, y, cursor: 'nesw-resize' },
+        { id: 'e',  x: x + w, y: cy, cursor: 'ew-resize' },
+        { id: 'se', x: x + w, y: y + h, cursor: 'nwse-resize' },
+        { id: 's',  x: cx, y: y + h, cursor: 'ns-resize' },
+        { id: 'sw', x, y: y + h, cursor: 'nesw-resize' },
+        { id: 'w',  x, y: cy, cursor: 'ew-resize' },
+      ];
+    }
 
     function drawRoundedPill(x, y, w, h, color) {
       const r = h / 2;
@@ -476,7 +528,7 @@
       ctx.fill();
     }
 
-    function render() {
+    function render(showTransformGizmo = false) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       if (bgMode.value === 'white') {
@@ -487,32 +539,39 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      // Увеличенная область для фото, как на темплейте
-      const boxSize = 330;
-      const boxX = (canvas.width - boxSize) / 2;
-      const boxY = 18;
-
       if (img) {
+        const rect = getImageRect();
         ctx.save();
         ctx.beginPath();
-        ctx.rect(boxX, boxY, boxSize, boxSize);
+        ctx.rect(BOX_X, BOX_Y, BOX_SIZE, BOX_SIZE);
         ctx.clip();
-
-        const scale = Number(scaleInput.value) / 100;
-        const ratio = Math.min(boxSize / img.width, boxSize / img.height);
-        const drawW = img.width * ratio * scale;
-        const drawH = img.height * ratio * scale;
-        const drawX = boxX + (boxSize - drawW) / 2 + offsetX;
-        const drawY = boxY + (boxSize - drawH) / 2 + offsetY;
-        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+        ctx.drawImage(img, rect.x, rect.y, rect.w, rect.h);
         ctx.restore();
+
+        if (showTransformGizmo) {
+          ctx.save();
+          ctx.strokeStyle = '#ff4d94';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+          ctx.setLineDash([]);
+
+          for (const h of getHandles(rect)) {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#d62872';
+            ctx.lineWidth = 2;
+            ctx.fillRect(h.x - 6, h.y - 6, 12, 12);
+            ctx.strokeRect(h.x - 6, h.y - 6, 12, 12);
+          }
+          ctx.restore();
+        }
       } else {
         ctx.fillStyle = 'rgba(255,77,148,0.12)';
-        ctx.fillRect(boxX, boxY, boxSize, boxSize);
+        ctx.fillRect(BOX_X, BOX_Y, BOX_SIZE, BOX_SIZE);
         ctx.fillStyle = '#7a3252';
         ctx.font = '600 18px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Загрузи фото', canvas.width / 2, boxY + boxSize / 2);
+        ctx.fillText('Загрузи фото', canvas.width / 2, BOX_Y + BOX_SIZE / 2);
       }
 
       const rawText = (textInput.value || '').trim() || 'сим-карта';
@@ -545,10 +604,17 @@
         const image = new Image();
         image.onload = () => {
           img = image;
+          const ratio = Math.min(BOX_SIZE / img.width, BOX_SIZE / img.height);
+          baseW = img.width * ratio;
+          baseH = img.height * ratio;
           offsetX = 0;
           offsetY = 0;
+          stretchX = 1;
+          stretchY = 1;
+          scaleInput.value = 100;
+          scaleVal.textContent = '100%';
           statusEl.textContent = '';
-          render();
+          render(stretchMode);
         };
         image.src = reader.result;
       };
@@ -556,8 +622,10 @@
     }
 
     function toPngBlob() {
+      render(false);
       return new Promise((resolve, reject) => {
         canvas.toBlob((blob) => {
+          render(stretchMode);
           if (blob) resolve(blob);
           else reject(new Error('Не удалось чота хз'));
         }, 'image/png');
@@ -593,19 +661,44 @@
       }
     }
 
+    function toCanvasCoords(clientX, clientY) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: (clientX - r.left) * (canvas.width / r.width),
+        y: (clientY - r.top) * (canvas.height / r.height),
+      };
+    }
+
+    function hitHandle(pt, rect) {
+      for (const h of getHandles(rect)) {
+        if (Math.abs(pt.x - h.x) <= 14 && Math.abs(pt.y - h.y) <= 14) {
+          return h;
+        }
+      }
+      return null;
+    }
+
+    stretchBtn.addEventListener('click', () => {
+      setStretchMode(!stretchMode);
+    });
+
     fileInput.addEventListener('change', (e) => loadFile(e.target.files[0]));
-    textInput.addEventListener('input', render);
-    pillColor.addEventListener('input', render);
-    bgMode.addEventListener('change', render);
+    textInput.addEventListener('input', () => render(stretchMode));
+    pillColor.addEventListener('input', () => render(stretchMode));
+    bgMode.addEventListener('change', () => render(stretchMode));
     scaleInput.addEventListener('input', () => {
       scaleVal.textContent = scaleInput.value + '%';
-      render();
+      render(stretchMode);
     });
 
     resetPosBtn.addEventListener('click', () => {
       offsetX = 0;
       offsetY = 0;
-      render();
+      stretchX = 1;
+      stretchY = 1;
+      scaleInput.value = 100;
+      scaleVal.textContent = '100%';
+      render(stretchMode);
     });
 
     downloadBtn.addEventListener('click', handleDownload);
@@ -618,22 +711,99 @@
     });
 
     canvas.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const factor = canvas.width / canvas.getBoundingClientRect().width;
-      offsetX += (e.clientX - lastX) * factor;
-      offsetY += (e.clientY - lastY) * factor;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      render();
-    });
-    window.addEventListener('pointerup', () => { dragging = false; });
+      if (!img) return;
+      const pt = toCanvasCoords(e.clientX, e.clientY);
+      const rect = getImageRect();
+      const handle = stretchMode ? hitHandle(pt, rect) : null;
 
-    render();
+      if (handle) {
+        dragMode = 'handle';
+        activeHandle = handle.id;
+        startRect = { ...rect };
+        startPointer = pt;
+      } else {
+        dragMode = 'move';
+        lastX = e.clientX;
+        lastY = e.clientY;
+      }
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!img) return;
+
+      if (!dragMode) {
+        if (stretchMode) {
+          const pt = toCanvasCoords(e.clientX, e.clientY);
+          const h = hitHandle(pt, getImageRect());
+          canvas.style.cursor = h ? h.cursor : 'move';
+        } else {
+          canvas.style.cursor = 'grab';
+        }
+        return;
+      }
+
+      if (dragMode === 'move') {
+        const factor = canvas.width / canvas.getBoundingClientRect().width;
+        offsetX += (e.clientX - lastX) * factor;
+        offsetY += (e.clientY - lastY) * factor;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        render(stretchMode);
+        return;
+      }
+
+      if (dragMode === 'handle' && startRect && startPointer) {
+        const pt = toCanvasCoords(e.clientX, e.clientY);
+        const dx = pt.x - startPointer.x;
+        const dy = pt.y - startPointer.y;
+
+        let left = startRect.x;
+        let right = startRect.x + startRect.w;
+        let top = startRect.y;
+        let bottom = startRect.y + startRect.h;
+
+        if (activeHandle.includes('w')) left += dx;
+        if (activeHandle.includes('e')) right += dx;
+        if (activeHandle.includes('n')) top += dy;
+        if (activeHandle.includes('s')) bottom += dy;
+
+        const minSize = 24;
+        if (right - left < minSize) {
+          if (activeHandle.includes('w')) left = right - minSize;
+          else right = left + minSize;
+        }
+        if (bottom - top < minSize) {
+          if (activeHandle.includes('n')) top = bottom - minSize;
+          else bottom = top + minSize;
+        }
+
+        const newW = right - left;
+        const newH = bottom - top;
+        const scale = Number(scaleInput.value) / 100;
+
+        stretchX = Math.max(0.15, Math.min(4, newW / (baseW * scale)));
+        stretchY = Math.max(0.15, Math.min(4, newH / (baseH * scale)));
+
+        const newCenterX = (left + right) / 2;
+        const newCenterY = (top + bottom) / 2;
+        offsetX = newCenterX - (BOX_X + BOX_SIZE / 2);
+        offsetY = newCenterY - (BOX_Y + BOX_SIZE / 2);
+
+        render(true);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!dragMode) return;
+      dragMode = null;
+      activeHandle = null;
+      startRect = null;
+      startPointer = null;
+      render(stretchMode);
+    });
+
+    render(false);
   </script>
 </body>
 </html>
