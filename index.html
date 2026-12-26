@@ -138,26 +138,24 @@
       min-height: 18px;
     }
 
-    /* Блок с переводом и смартфоном (жёсткая высота, без дёргания страницы) */
+    /* Блок с переводом и смартфоном (жёсткая сетка и высота, без дёргания) */
     .prank-stage {
       margin-top: 12px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-end;
+      display: grid;
+      grid-template-columns: 1fr 142px;
+      align-items: start;
       gap: 12px;
-      height: 245px;
+      height: 255px;
       overflow: hidden;
       position: relative;
     }
     .notif-stream {
-      flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
       gap: 8px;
-      height: 245px;
+      height: 255px;
       overflow: hidden;
-      padding-bottom: 6px;
+      padding-top: 4px;
     }
     .notif-bubble {
       flex-shrink: 0;
@@ -309,8 +307,7 @@
         <canvas id="canvas" width="512" height="512"></canvas>
       </div>
       <div class="hint">
-        картинку двииигать можнаааа и растягивать тож алоо
-      .
+        картинку двииигать можнаааа и растягивать тож алоо.
       </div>
       <button id="stretchBtn" class="secondary" type="button" aria-pressed="false">расстянуть</button>
       <button id="resetPosBtn" class="secondary" type="button">вернуть фота туда где было</button>
