@@ -32,6 +32,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 20px;
       flex: 1;
+      align-items: start;
     }
     @media (max-width: 760px) {
       .app { grid-template-columns: 1fr; }
@@ -115,7 +116,7 @@
       border: 2px solid #d62872;
       color: #3a0f22;
       font-size: 16px;
-      margin-top: 16px;
+      margin-top: 14px;
       transition: transform 0.08s ease, background 0.15s ease;
     }
     button.pay-btn:hover {
@@ -137,34 +138,36 @@
       min-height: 18px;
     }
 
-    /* Блок с переводом и смартфоном (жёсткая высота, чтобы сайт не дёргался) */
+    /* Блок с переводом и смартфоном (жёсткая высота, без дёргания страницы) */
     .prank-stage {
-      margin-top: 14px;
+      margin-top: 12px;
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
+      align-items: flex-end;
+      justify-content: flex-end;
       gap: 12px;
-      height: 265px;
+      height: 245px;
       overflow: hidden;
+      position: relative;
     }
     .notif-stream {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding-top: 8px;
-      height: 265px;
+      justify-content: flex-end;
+      gap: 8px;
+      height: 245px;
       overflow: hidden;
+      padding-bottom: 6px;
     }
     .notif-bubble {
       flex-shrink: 0;
       background: #fff5f8;
       border: 2px solid #d62872;
       border-radius: 14px;
-      padding: 8px 12px;
+      padding: 7px 11px;
       color: #b01858;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14px;
       box-shadow: 0 4px 10px rgba(214, 40, 114, 0.16);
       display: flex;
       align-items: center;
@@ -306,8 +309,11 @@
         <canvas id="canvas" width="512" height="512"></canvas>
       </div>
       <div class="hint">
-        картинку двииигать можнаааа алоооо. Нажми <b>расстянуть</b>, чтобы тянуть фото за рамку и ручки как в Clip Studio.
+        картинку двииигать можнаааа и растягивать тож алоо
+      .
       </div>
+      <button id="stretchBtn" class="secondary" type="button" aria-pressed="false">расстянуть</button>
+      <button id="resetPosBtn" class="secondary" type="button">вернуть фота туда где было</button>
     </div>
 
     <div class="card">
@@ -345,8 +351,6 @@
 
       <button id="downloadBtn" type="button">Скачать платно</button>
       <button id="openTabBtn" class="secondary" type="button">Открыть пикчу в новой вкладке</button>
-      <button id="stretchBtn" class="secondary" type="button" aria-pressed="false">расстянуть</button>
-      <button id="resetPosBtn" class="secondary" type="button">вернуть фота туда где было</button>
       <div class="status" id="status"></div>
 
       <!-- Прикол с переводом -->
@@ -475,7 +479,7 @@
 
     let stretchMode = false;
     let dragMode = null; // 'move' | 'handle'
-    let activeHandle = null; // 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
+    let activeHandle = null;
     let lastX = 0;
     let lastY = 0;
     let startRect = null;
