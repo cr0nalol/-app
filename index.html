@@ -20,7 +20,7 @@
       --btn-active-text: #ffebf2;
       --bubble-bg: #fff5f8;
       --bubble-text: #b01858;
-      --pill-text: #000000;
+      --drawer-bg: #ffd6e5;
     }
     body.dark {
       --bg: #141016;
@@ -37,7 +37,7 @@
       --btn-active-text: #141016;
       --bubble-bg: #2b1f30;
       --bubble-text: #ff85b8;
-      --pill-text: #000000;
+      --drawer-bg: #19131d;
     }
     * { box-sizing: border-box; }
     body {
@@ -53,10 +53,29 @@
     }
     .topbar {
       width: 100%;
-      max-width: 920px;
+      max-width: 1180px;
       margin: 0 auto 12px auto;
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .gear-btn {
+      width: 44px;
+      height: 44px;
+      margin-top: 0;
+      padding: 0;
+      font-size: 22px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--panel);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+    }
+    .gear-btn.active {
+      background: var(--accent);
+      color: #ffffff;
     }
     .theme-btn {
       width: auto;
@@ -64,18 +83,71 @@
       padding: 8px 14px;
       font-size: 13px;
     }
-    .app {
+    .workspace {
       width: 100%;
-      max-width: 920px;
+      max-width: 1180px;
       margin: 0 auto 24px auto;
+      display: flex;
+      gap: 20px;
+      flex: 1;
+      align-items: flex-start;
+    }
+
+    /* Выдвижное меню видов стикеров */
+    .style-drawer {
+      width: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      flex-shrink: 0;
+      background: var(--drawer-bg);
+      border: 0 solid var(--accent);
+      padding: 0;
+      transition: width 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
+    }
+    .style-drawer.open {
+      width: 245px;
+      opacity: 1;
+      pointer-events: auto;
+      border-width: 4px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .style-option {
+      margin-top: 0;
+      padding: 16px 12px;
+      background: transparent;
+      border: 3px solid var(--accent);
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .style-option.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .style-option:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .app {
+      flex: 1;
+      min-width: 0;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 20px;
-      flex: 1;
       align-items: start;
     }
-    @media (max-width: 760px) {
-      .app { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      .workspace { flex-direction: column; }
+      .style-drawer.open { width: 100%; }
+      .app { width: 100%; grid-template-columns: 1fr; }
     }
     .card {
       background: var(--panel);
@@ -178,7 +250,6 @@
       min-height: 18px;
     }
 
-    /* Блок с переводом и смартфоном (жёсткая сетка и высота, без дёргания) */
     .prank-stage {
       margin-top: 12px;
       display: grid;
@@ -235,7 +306,6 @@
       }
     }
 
-    /* Мини-смартфон со Сбербанком */
     .phone {
       width: 142px;
       flex-shrink: 0;
@@ -282,9 +352,7 @@
       margin-top: 2px;
       letter-spacing: -0.2px;
     }
-    .sber-body {
-      padding: 8px;
-    }
+    .sber-body { padding: 8px; }
     .sber-actions {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -319,10 +387,7 @@
       font-size: 8px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
-    .sber-row .minus {
-      color: #d62872;
-      font-weight: 800;
-    }
+    .sber-row .minus { color: #d62872; font-weight: 800; }
     .phone-home {
       width: 48px;
       height: 3px;
@@ -339,99 +404,109 @@
     }
   </style>
 </head>
-<body>
+<body class="dark">
   <div class="topbar">
-    <button id="themeBtn" class="secondary theme-btn" type="button" aria-pressed="false">тёмная тема</button>
+    <button id="gearBtn" class="gear-btn" type="button" title="Виды стикеров" aria-expanded="false" aria-controls="styleDrawer">⚙</button>
+    <button id="themeBtn" class="secondary theme-btn" type="button" aria-pressed="true">светлая тема</button>
   </div>
 
-  <div class="app">
-    <div class="card">
-      <h1>сделай красиво</h1>
-      <div class="preview-wrap" id="dropZone">
-        <canvas id="canvas" width="512" height="512"></canvas>
-      </div>
-      <div class="hint">
-        картинку двииигать можнаааа и растягивать тож алоо!
-      </div>
-      <button id="stretchBtn" class="secondary" type="button" aria-pressed="false">расстянуть</button>
-      <button id="resetPosBtn" class="secondary" type="button">вернуть фота туда где было</button>
-    </div>
+  <div class="workspace">
+    <aside id="styleDrawer" class="style-drawer" aria-label="Выбор вида стикера">
+      <button class="style-option active" type="button" data-style="classic">КЛАССИКА</button>
+      <button class="style-option" type="button" data-style="wings">КРЫЛАТОЕ</button>
+      <button class="style-option" type="button" data-style="soon1" disabled>ПОТОМ...</button>
+      <button class="style-option" type="button" data-style="soon2" disabled>...</button>
+      <button class="style-option" type="button" data-style="soon3" disabled>...</button>
+    </aside>
 
-    <div class="card">
-      <h1>потыкать чтоб воркало</h1>
-
-      <div class="field">
-        <label for="fileInput">фотку загрузи</label>
-        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml,image/*" />
-      </div>
-
-      <div class="field">
-        <label for="textInput">напиши сююдда давай</label>
-        <input type="text" id="textInput" value="сим-карта" placeholder="например: ко-шка" />
-      </div>
-
-      <div class="field">
-        <label for="scaleInput">размер фотк: <span id="scaleVal">100%</span></label>
-        <input type="range" id="scaleInput" min="30" max="300" value="100" />
-      </div>
-
-      <div class="row">
-        <div class="field">
-          <label for="bgMode">Фон</label>
-          <select id="bgMode">
-            <option value="transparent">Прозрачный</option>
-            <option value="white">Белый</option>
-            <option value="black">Чёрный</option>
-          </select>
+    <div class="app">
+      <div class="card">
+        <h1>сделай красиво</h1>
+        <div class="preview-wrap" id="dropZone">
+          <canvas id="canvas" width="512" height="512"></canvas>
         </div>
-        <div class="field">
-          <label for="pillColor">Цвет бабла</label>
-          <input type="color" id="pillColor" value="#f9cedc" />
+        <div class="hint">
+          картинку двииигать можнаааа и растягивать тож алоо! Поддерживаются PNG, JPG, WebP, AVIF, SVG и GIF.
         </div>
+        <button id="stretchBtn" class="secondary" type="button" aria-pressed="false">расстянуть</button>
+        <button id="resetPosBtn" class="secondary" type="button">вернуть фота туда где было</button>
       </div>
 
-      <button id="downloadBtn" type="button">Скачать платно</button>
-      <button id="openTabBtn" class="secondary" type="button">Открыть пикчу в новой вкладке</button>
-      <div class="status" id="status"></div>
+      <div class="card">
+        <h1>потыкать чтоб воркало</h1>
 
-      <!-- Прикол с переводом -->
-      <button id="payTrollfimBtn" class="pay-btn" type="button">отправить денег троллфиму</button>
+        <div class="field">
+          <label for="fileInput">фотку загрузи</label>
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml,image/*" />
+        </div>
 
-      <div class="prank-stage">
-        <div class="notif-stream" id="notifStream"></div>
+        <div class="field">
+          <label for="textInput">напиши сююдда давай</label>
+          <input type="text" id="textInput" value="сим-карта" placeholder="например: ко-шка" />
+        </div>
 
-        <div class="phone" aria-label="Смартфон со Сбербанком">
-          <div class="phone-notch"></div>
-          <div class="phone-screen">
-            <div class="sber-top">
-              <div class="sber-brand">
-                <span>СберБанк</span>
-                <span>99%</span>
-              </div>
-              <div class="sber-card-label">Кошелёк •• 4206</div>
-              <div class="sber-balance" id="sberBalance">25 000 ₽</div>
-            </div>
-            <div class="sber-body">
-              <div class="sber-actions">
-                <div class="sber-act"><i>⇄</i>Перевод</div>
-                <div class="sber-act"><i>₽</i>Оплата</div>
-                <div class="sber-act"><i>★</i>Бонусы</div>
-              </div>
-              <div class="sber-row">
-                <span>троллфим</span>
-                <span class="minus" id="sberLastTx">0 ₽</span>
-              </div>
-              <div class="sber-row">
-                <span>История</span>
-                <span style="color:#6b7280;" id="sberTxCount">0 оп.</span>
-              </div>
-              <div class="sber-row">
-                <span>Траты</span>
-                <span class="minus" id="sberSpent">0 ₽</span>
-              </div>
-            </div>
+        <div class="field">
+          <label for="scaleInput">размер фотк: <span id="scaleVal">100%</span></label>
+          <input type="range" id="scaleInput" min="30" max="300" value="100" />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="bgMode">Фон</label>
+            <select id="bgMode">
+              <option value="transparent">Прозрачный</option>
+              <option value="white">Белый</option>
+              <option value="black">Чёрный</option>
+            </select>
           </div>
-          <div class="phone-home"></div>
+          <div class="field">
+            <label for="pillColor">Цвет бабла</label>
+            <input type="color" id="pillColor" value="#f9cedc" />
+          </div>
+        </div>
+
+        <button id="downloadBtn" type="button">Скачать платно</button>
+        <button id="openTabBtn" class="secondary" type="button">Открыть пикчу в новой вкладке</button>
+        <div class="status" id="status"></div>
+
+        <button id="payTrollfimBtn" class="pay-btn" type="button">отправить денег троллфиму</button>
+
+        <div class="prank-stage">
+          <div class="notif-stream" id="notifStream"></div>
+
+          <div class="phone" aria-label="Смартфон со Сбербанком">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="sber-top">
+                <div class="sber-brand">
+                  <span>СберБанк</span>
+                  <span>99%</span>
+                </div>
+                <div class="sber-card-label">Кошелёк •• 4206</div>
+                <div class="sber-balance" id="sberBalance">25 000 ₽</div>
+              </div>
+              <div class="sber-body">
+                <div class="sber-actions">
+                  <div class="sber-act"><i>⇄</i>Перевод</div>
+                  <div class="sber-act"><i>₽</i>Оплата</div>
+                  <div class="sber-act"><i>★</i>Бонусы</div>
+                </div>
+                <div class="sber-row">
+                  <span>троллфим</span>
+                  <span class="minus" id="sberLastTx">0 ₽</span>
+                </div>
+                <div class="sber-row">
+                  <span>История</span>
+                  <span style="color:#6b7280;" id="sberTxCount">0 оп.</span>
+                </div>
+                <div class="sber-row">
+                  <span>Траты</span>
+                  <span class="minus" id="sberSpent">0 ₽</span>
+                </div>
+              </div>
+            </div>
+            <div class="phone-home"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -453,16 +528,45 @@
     const stretchBtn = document.getElementById('stretchBtn');
     const resetPosBtn = document.getElementById('resetPosBtn');
     const themeBtn = document.getElementById('themeBtn');
+    const gearBtn = document.getElementById('gearBtn');
+    const styleDrawer = document.getElementById('styleDrawer');
     const dropZone = document.getElementById('dropZone');
     const statusEl = document.getElementById('status');
 
-    // Тёмная тема
+    let stickerStyle = 'classic';
+    const previousPillColor = { value: pillColor.value };
+
+    // Выдвижное меню стилей
+    gearBtn.addEventListener('click', () => {
+      const isOpen = styleDrawer.classList.toggle('open');
+      gearBtn.classList.toggle('active', isOpen);
+      gearBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    document.querySelectorAll('.style-option[data-style]').forEach((btn) => {
+      if (btn.disabled) return;
+      btn.addEventListener('click', () => {
+        stickerStyle = btn.dataset.style;
+        document.querySelectorAll('.style-option').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        if (stickerStyle === 'wings') {
+          previousPillColor.value = pillColor.value;
+          pillColor.value = '#545454';
+        } else if (pillColor.value === '#545454') {
+          pillColor.value = previousPillColor.value || '#f9cedc';
+        }
+        render(stretchMode);
+      });
+    });
+
+    // Тема (по умолчанию тёмная, как на скриншоте)
     const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-      document.body.classList.add('dark');
-      themeBtn.classList.add('active');
-      themeBtn.setAttribute('aria-pressed', 'true');
-      themeBtn.textContent = 'светлая тема';
+    if (savedTheme === 'light') {
+      document.body.classList.remove('dark');
+      themeBtn.classList.remove('active');
+      themeBtn.setAttribute('aria-pressed', 'false');
+      themeBtn.textContent = 'тёмная тема';
     }
     themeBtn.addEventListener('click', () => {
       const isDark = document.body.classList.toggle('dark');
@@ -472,7 +576,7 @@
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
     });
 
-    // Элементы прикола со списанием
+    // Прикол с переводом
     const payTrollfimBtn = document.getElementById('payTrollfimBtn');
     const notifStream = document.getElementById('notifStream');
     const sberBalanceEl = document.getElementById('sberBalance');
@@ -522,7 +626,7 @@
       setTimeout(() => removeNotif(notif), 3000);
     });
 
-    // Параметры фото и трансформации (в координатах холста 512x512)
+    // Параметры фото и трансформации
     const BOX_SIZE = 330;
     const BOX_X = (canvas.width - BOX_SIZE) / 2;
     const BOX_Y = 18;
@@ -590,6 +694,57 @@
       ctx.fill();
     }
 
+    function drawWingSide(side) {
+      // side: -1 для левого крыла, 1 для правого
+      ctx.save();
+      const pivotX = side === -1 ? BOX_X + 12 : BOX_X + BOX_SIZE - 12;
+      const pivotY = BOX_Y + 95;
+      ctx.translate(pivotX, pivotY);
+      ctx.scale(side, 1);
+
+      const grad = ctx.createLinearGradient(0, -60, -145, 195);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.55, '#f4eff4');
+      grad.addColorStop(1, '#d7ced8');
+
+      // Верхняя дуга крыла
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = 'rgba(130, 118, 134, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.bezierCurveTo(-36, -68, -98, -62, -110, -18);
+      ctx.bezierCurveTo(-124, 34, -145, 112, -162, 185);
+      ctx.lineTo(-132, 166);
+      ctx.lineTo(-124, 198);
+      ctx.lineTo(-98, 165);
+      ctx.lineTo(-86, 184);
+      ctx.lineTo(-64, 135);
+      ctx.lineTo(-42, 146);
+      ctx.lineTo(-12, 85);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Прорисовка перьев
+      const feathers = [
+        { x1: -18, y1: 12, x2: -146, y2: 172 },
+        { x1: -26, y1: 28, x2: -116, y2: 180 },
+        { x1: -34, y1: 42, x2: -82, y2: 168 },
+        { x1: -36, y1: 12, x2: -94, y2: 86 },
+        { x1: -56, y1: -10, x2: -112, y2: 46 },
+      ];
+      ctx.strokeStyle = 'rgba(145, 132, 148, 0.45)';
+      ctx.lineWidth = 2;
+      for (const f of feathers) {
+        ctx.beginPath();
+        ctx.moveTo(f.x1, f.y1);
+        ctx.lineTo(f.x2, f.y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function render(showTransformGizmo = false) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -599,6 +754,11 @@
       } else if (bgMode.value === 'black') {
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      if (stickerStyle === 'wings') {
+        drawWingSide(-1);
+        drawWingSide(1);
       }
 
       if (img) {
@@ -653,7 +813,7 @@
 
       drawRoundedPill(pillX, pillY, pillW, pillH, pillColor.value);
 
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = stickerStyle === 'wings' ? '#ffffff' : '#000000';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(rawText, canvas.width / 2, pillY + pillH / 2 + 2);
