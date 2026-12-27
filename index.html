@@ -706,10 +706,10 @@
 
     function drawWingsOverlay() {
       if (wingsReady) {
-        const w = 508;
-        const h = 340;
+        const w = 528;
+        const h = 310;
         const x = (canvas.width - w) / 2;
-        const y = 32;
+        const y = 8;
         ctx.drawImage(wingsImg, x, y, w, h);
         return;
       }
@@ -733,6 +733,11 @@
       } else if (bgMode.value === 'black') {
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // Крылья рисуем ДО фото, чтобы они лежали сзади и не перекрывали картинку
+      if (stickerStyle === 'wings') {
+        drawWingsOverlay();
       }
 
       if (img) {
@@ -768,10 +773,6 @@
         ctx.font = '600 18px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Загрузи фото', canvas.width / 2, BOX_Y + BOX_SIZE / 2);
-      }
-
-      if (stickerStyle === 'wings') {
-        drawWingsOverlay();
       }
 
       const rawText = (textInput.value || '').trim() || 'сим-карта';
